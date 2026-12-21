@@ -1,0 +1,2361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elysium Academy Management</title>
+
+<!-- Excel XLSX Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 15px;
+    color: #263445;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 20px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1, h2, h3 {
+    text-align: center;
+    color: #243b64;
+}
+
+h2 {
+    font-size: 25px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+label {
+    display: block;
+    margin: 10px 0 5px;
+    font-weight: bold;
+}
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #244b8f;
+    color: white;
+    margin: 5px;
+    font-size: 14px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary {
+    background: #64748b;
+}
+
+.delete {
+    background: #dc3545;
+}
+
+.edit {
+    background: #e39a12;
+}
+
+.success, .export {
+    background: #16834a;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.menu-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 35px 0;
+}
+
+.menu-buttons button {
+    width: 220px;
+    padding: 25px;
+    font-size: 20px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.top-bar h2 {
+    flex: 1;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 15px 0 25px;
+    border-radius: 6px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    min-width: 750px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 11px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #244b8f;
+    color: white;
+}
+
+.form-table {
+    min-width: 0;
+}
+
+.form-table th {
+    width: 35%;
+    text-align: left;
+}
+
+.form-table td {
+    text-align: left;
+}
+
+.form-table input,
+.form-table textarea {
+    margin: 0;
+}
+
+.form-table button {
+    width: auto;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 6px;
+    margin: 15px 0;
+    text-align: center;
+    font-weight: bold;
+}
+
+.message.show {
+    display: block;
+}
+
+.message.success-message {
+    background: #e0f5e8;
+    color: #146c39;
+    border: 1px solid #a6dfb8;
+}
+
+.message.error-message {
+    background: #fde8e8;
+    color: #a51e1e;
+    border: 1px solid #f3b3b3;
+}
+
+.message.info-message {
+    background: #e7f1ff;
+    color: #174b83;
+    border: 1px solid #b6d2f4;
+}
+
+.search-box {
+    max-width: 400px;
+    margin: 15px 0;
+}
+
+.date-text {
+    color: #52657d;
+    font-size: 14px;
+    text-align: center;
+}
+
+td input, td textarea {
+    min-width: 90px;
+    width: 100%;
+    padding: 7px;
+}
+
+td textarea {
+    min-width: 150px;
+    min-height: 65px;
+}
+
+@media(max-width: 768px) {
+    body {
+        padding: 8px;
+    }
+
+    .container {
+        margin: 10px auto;
+        padding: 15px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    .menu-buttons {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .menu-buttons button {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .top-bar {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .top-bar h2 {
+        width: 100%;
+    }
+
+    .form-table {
+        min-width: 550px;
+    }
+
+    .form-table th {
+        width: 35%;
+    }
+
+    .table-container {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    button {
+        padding: 10px 13px;
+    }
+}
+
+@media(max-width: 400px) {
+    .container {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+}
+
+/* FIX PLACEMENT TABLE INLINE EDITING */
+
+#placementMockPage .table-container,
+#placementSyllabusPage .table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#placementMockPage table,
+#placementSyllabusPage table {
+    width: 100%;
+    min-width: 1100px;
+    table-layout: auto;
+}
+
+#placementMockPage th,
+#placementMockPage td,
+#placementSyllabusPage th,
+#placementSyllabusPage td {
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+}
+
+#placementMockPage td input,
+#placementSyllabusPage td input {
+    width: 120px;
+    min-width: 120px;
+    box-sizing: border-box;
+}
+
+#placementMockPage td textarea,
+#placementSyllabusPage td textarea {
+    width: 180px;
+    min-width: 180px;
+    min-height: 65px;
+    box-sizing: border-box;
+}
+
+#placementMockPage td:last-child,
+#placementSyllabusPage td:last-child {
+    min-width: 150px;
+    white-space: nowrap;
+}
+
+#placementMockPage td:last-child button,
+#placementSyllabusPage td:last-child button {
+    display: inline-block;
+    white-space: nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME PAGE -->
+<div class="container" id="homePage">
+    <h1>ELYSIUM ACADEMY</h1>
+    <h2>Management System</h2>
+
+    <div class="menu-buttons">
+        <button onclick="showPage('trainerLogin')">Trainer Login</button>
+        <button onclick="showPage('placementLogin')">Placement Login</button>
+    </div>
+</div>
+
+<!-- TRAINER LOGIN -->
+<div class="container hidden" id="trainerLogin">
+    <h2>Trainer Login</h2>
+
+    <label>Select Trainer</label>
+
+    <select id="trainerName">
+        <option value="">Select Trainer</option>
+        <option>Vijay</option>
+        <option>Meena</option>
+        <option>Reka</option>
+        <option>Dhanya</option>
+        <option>Pugazh</option>
+        <option>Vetri</option>
+        <option>Princy</option>
+        <option>Selvi</option>
+    </select>
+
+    <button onclick="trainerLogin()">Login</button>
+    <button class="secondary" onclick="showPage('homePage')">Back</button>
+
+    <div id="trainerLoginMessage" class="message"></div>
+</div>
+
+<!-- TRAINER DASHBOARD -->
+<div class="container hidden" id="trainerDashboard">
+    <div class="top-bar">
+        <h2>Trainer Dashboard</h2>
+        <button class="delete" onclick="logout()">Logout</button>
+    </div>
+
+    <h3 id="welcomeTrainer"></h3>
+
+    <div class="menu-buttons">
+        <button onclick="openMockPage()">Mock</button>
+        <button onclick="openSyllabusPage()">Syllabus</button>
+    </div>
+</div>
+
+<!-- TRAINER MOCK PAGE -->
+<div class="container hidden" id="mockPage">
+    <div class="top-bar">
+        <h2>Mock Evaluation</h2>
+        <button class="secondary" onclick="backToTrainerMenu()">Back</button>
+    </div>
+
+    <h3 id="mockTrainerName"></h3>
+    <div id="mockMessage" class="message"></div>
+
+    <form id="mockForm">
+        <div class="table-container">
+            <table class="form-table">
+                <tr>
+                    <th>Date</th>
+                    <td><input type="date" id="mockDate" required></td>
+                </tr>
+
+                <tr>
+                    <th>Student ID</th>
+                    <td><input type="text" id="mockStudentId" required></td>
+                </tr>
+
+                <tr>
+                    <th>Formals / 5</th>
+                    <td><input type="number" id="formals" min="0" max="5" step="1" required></td>
+                </tr>
+
+                <tr>
+                    <th>Core Concepts / 5</th>
+                    <td><input type="number" id="coreConcepts" min="0" max="5" step="1" required></td>
+                </tr>
+
+                <tr>
+                    <th>Practical Knowledge / 10</th>
+                    <td><input type="number" id="practicalKnowledge" min="0" max="10" step="1" required></td>
+                </tr>
+
+                <tr>
+                    <th>Problem Solving / 5</th>
+                    <td><input type="number" id="problemSolving" min="0" max="5" step="1" required></td>
+                </tr>
+
+                <tr>
+                    <th>Concept Understanding / 5</th>
+                    <td><input type="number" id="conceptUnderstanding" min="0" max="5" step="1" required></td>
+                </tr>
+
+                <tr>
+                    <th>Total Marks / 30</th>
+                    <td><input type="number" id="totalMarks" readonly></td>
+                </tr>
+
+                <tr>
+                    <th>Remarks</th>
+                    <td><textarea id="mockRemarks" required></textarea></td>
+                </tr>
+
+                <tr>
+                    <td colspan="2" style="text-align:center">
+                        <button type="submit" class="success" id="mockSubmitButton">Submit Mock</button>
+                        <button type="button" class="secondary" onclick="resetMockForm()">Clear</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </form>
+
+    <h3>Mock Records</h3>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student ID</th>
+                    <th>Formals</th>
+                    <th>Core Concepts</th>
+                    <th>Practical Knowledge</th>
+                    <th>Problem Solving</th>
+                    <th>Concept Understanding</th>
+                    <th>Total /30</th>
+                    <th>Remarks</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="trainerMockRecords"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TRAINER SYLLABUS PAGE -->
+<div class="container hidden" id="syllabusPage">
+    <div class="top-bar">
+        <h2>Syllabus Submission</h2>
+        <button class="secondary" onclick="backToTrainerMenu()">Back</button>
+    </div>
+
+    <h3 id="syllabusTrainerName"></h3>
+    <div id="syllabusMessage" class="message"></div>
+
+    <form id="syllabusForm">
+        <div class="table-container">
+            <table class="form-table">
+                <tr>
+                    <th>Date</th>
+                    <td><input type="date" id="syllabusDate" required></td>
+                </tr>
+
+                <tr>
+                    <th>Student ID</th>
+                    <td><input type="text" id="syllabusStudentId" required></td>
+                </tr>
+
+                <tr>
+                    <th>Course Name</th>
+                    <td><input type="text" id="courseName" required></td>
+                </tr>
+
+                <tr>
+                    <th>Syllabus</th>
+                    <td><textarea id="syllabusText" required></textarea></td>
+                </tr>
+
+                <tr>
+                    <td colspan="2" style="text-align:center">
+                        <button type="submit" class="success" id="syllabusSubmitButton">Submit Syllabus</button>
+                        <button type="button" class="secondary" onclick="resetSyllabusForm()">Clear</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </form>
+
+    <h3>Syllabus Records</h3>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student ID</th>
+                    <th>Course Name</th>
+                    <th>Syllabus</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="trainerSyllabusRecords"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PLACEMENT LOGIN -->
+<div class="container hidden" id="placementLogin">
+    <h2>Placement Login</h2>
+
+    <label>Username</label>
+    <input type="text" id="placementUsername">
+
+    <label>Password</label>
+    <input type="password" id="placementPassword">
+
+    <button onclick="placementLogin()">Login</button>
+    <button class="secondary" onclick="showPage('homePage')">Back</button>
+
+    <div id="placementMessage" class="message"></div>
+</div>
+
+<!-- PLACEMENT DASHBOARD -->
+<div class="container hidden" id="placementDashboard">
+    <div class="top-bar">
+        <h2>Placement Dashboard</h2>
+        <button class="delete" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="menu-buttons">
+        <button onclick="openPlacementMockPage()">Mock</button>
+        <button onclick="openPlacementSyllabusPage()">Syllabus</button>
+    </div>
+</div>
+
+<!-- PLACEMENT MOCK PAGE -->
+<div class="container hidden" id="placementMockPage">
+    <div class="top-bar">
+        <h2>Mock Records</h2>
+        <button class="secondary" onclick="backToPlacementMenu()">Back</button>
+    </div>
+
+    <label>Search Student ID</label>
+    <input class="search-box" type="text" id="mockSearch"
+        placeholder="Search by Student ID..."
+        oninput="loadPlacementMockRecords()">
+
+    <button class="export" onclick="exportMockExcel()">Export Mock to Excel</button>
+
+    <div id="placementMockMessage" class="message"></div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Trainer Name</th>
+                    <th>Student ID</th>
+                    <th>Formals</th>
+                    <th>Core Concepts</th>
+                    <th>Practical Knowledge</th>
+                    <th>Problem Solving</th>
+                    <th>Concept Understanding</th>
+                    <th>Total /30</th>
+                    <th>Remarks</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="placementMockRecords"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PLACEMENT SYLLABUS PAGE -->
+<div class="container hidden" id="placementSyllabusPage">
+    <div class="top-bar">
+        <h2>Syllabus Records</h2>
+        <button class="secondary" onclick="backToPlacementMenu()">Back</button>
+    </div>
+
+    <label>Search Student ID</label>
+    <input class="search-box" type="text" id="syllabusSearch"
+        placeholder="Search by Student ID..."
+        oninput="loadPlacementSyllabusRecords()">
+
+    <button class="export" onclick="exportSyllabusExcel()">Export Syllabus to Excel</button>
+
+    <div id="placementSyllabusMessage" class="message"></div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Trainer Name</th>
+                    <th>Student ID</th>
+                    <th>Course Name</th>
+                    <th>Syllabus</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="placementSyllabusRecords"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+//limit
+function validateMarks(input, max) {
+    input.addEventListener("input", function () {
+        if (this.value !== "" && Number(this.value) > max) {
+            this.value = max;
+        }
+
+        if (this.value !== "" && Number(this.value) < 0) {
+            this.value = 0;
+        }
+    });
+}
+
+validateMarks(document.getElementById("formals"), 5);
+validateMarks(document.getElementById("coreConcepts"), 5);
+validateMarks(document.getElementById("practicalKnowledge"), 10);
+validateMarks(document.getElementById("problemSolving"), 5);
+validateMarks(document.getElementById("conceptUnderstanding"), 5);
+
+// =====================================
+// FIREBASE REST API CONFIGURATION
+// =====================================
+
+const FIREBASE_URL =
+    "https://mock-9ac7b-default-rtdb.firebaseio.com";
+
+let mockRecordsCache = [];
+let syllabusRecordsCache = [];
+
+
+// =====================================
+// FIREBASE REQUEST FUNCTION
+// =====================================
+
+async function firebaseRequest(path, method = "GET", data = null) {
+
+    const options = {
+        method: method,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    };
+
+    if (data !== null) {
+        options.body = JSON.stringify(data);
+    }
+
+    const response = await fetch(
+        FIREBASE_URL + "/" + path + ".json",
+        options
+    );
+
+    if (!response.ok) {
+        throw new Error("Firebase error: " + response.status);
+    }
+
+    return await response.json();
+}
+
+
+// =====================================
+// LOAD FIREBASE RECORDS
+// =====================================
+
+async function loadFirebaseRecords() {
+
+    const [mockData, syllabusData] = await Promise.all([
+        firebaseRequest("mockRecords"),
+        firebaseRequest("syllabusRecords")
+    ]);
+
+    mockRecordsCache = mockData
+        ? Object.entries(mockData).map(([key, value]) => ({
+            ...value,
+            id: key
+        }))
+        : [];
+
+    syllabusRecordsCache = syllabusData
+        ? Object.entries(syllabusData).map(([key, value]) => ({
+            ...value,
+            id: key
+        }))
+        : [];
+}
+
+
+// Initial Firebase loading
+
+const firebaseReady = loadFirebaseRecords();
+
+
+// =====================================
+// REFRESH FIREBASE DATA
+// =====================================
+
+async function refreshFirebaseRecords() {
+    await loadFirebaseRecords();
+}
+
+
+// =====================================
+// SAVE ONE MOCK RECORD
+// =====================================
+
+async function saveMockRecord(record) {
+
+    await firebaseRequest(
+        "mockRecords/" + encodeURIComponent(record.id),
+        "PUT",
+        record
+    );
+
+    const index = mockRecordsCache.findIndex(item =>
+        String(item.id) === String(record.id)
+    );
+
+    if (index >= 0) {
+        mockRecordsCache[index] = record;
+    } else {
+        mockRecordsCache.push(record);
+    }
+}
+
+
+// =====================================
+// DELETE ONE MOCK RECORD
+// =====================================
+
+async function deleteMockRecord(id) {
+
+    await firebaseRequest(
+        "mockRecords/" + encodeURIComponent(id),
+        "DELETE"
+    );
+
+    mockRecordsCache = mockRecordsCache.filter(item =>
+        String(item.id) !== String(id)
+    );
+}
+
+
+// =====================================
+// SAVE ONE SYLLABUS RECORD
+// =====================================
+
+async function saveSyllabusRecord(record) {
+
+    await firebaseRequest(
+        "syllabusRecords/" + encodeURIComponent(record.id),
+        "PUT",
+        record
+    );
+
+    const index = syllabusRecordsCache.findIndex(item =>
+        String(item.id) === String(record.id)
+    );
+
+    if (index >= 0) {
+        syllabusRecordsCache[index] = record;
+    } else {
+        syllabusRecordsCache.push(record);
+    }
+}
+
+
+// =====================================
+// DELETE ONE SYLLABUS RECORD
+// =====================================
+
+async function deleteSyllabusRecord(id) {
+
+    await firebaseRequest(
+        "syllabusRecords/" + encodeURIComponent(id),
+        "DELETE"
+    );
+
+    syllabusRecordsCache = syllabusRecordsCache.filter(item =>
+        String(item.id) !== String(id)
+    );
+}
+
+
+// =====================================
+// GET RECORDS
+// =====================================
+
+function getMockRecords() {
+    return mockRecordsCache;
+}
+
+function getSyllabusRecords() {
+    return syllabusRecordsCache;
+}
+
+
+// =====================================
+// FIREBASE ERROR MESSAGE
+// =====================================
+
+function handleFirebaseError(error, messageId) {
+
+    console.error("Firebase error:", error);
+
+    showMessage(
+        messageId,
+        "Unable to connect to Firebase. Check your internet connection and database rules.",
+        "error-message"
+    );
+}
+
+
+// =====================================
+// PAGE NAVIGATION
+// =====================================
+
+function showPage(pageId) {
+
+    document.querySelectorAll(".container").forEach(page => {
+        page.classList.add("hidden");
+    });
+
+    document.getElementById(pageId).classList.remove("hidden");
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+
+// =====================================
+// MESSAGE FUNCTION
+// =====================================
+
+function showMessage(elementId, message, type = "success-message") {
+
+    let element = document.getElementById(elementId);
+
+    element.textContent = message;
+    element.className = "message show " + type;
+}
+
+function clearMessage(elementId) {
+
+    let element = document.getElementById(elementId);
+
+    element.textContent = "";
+    element.className = "message";
+}
+
+
+// =====================================
+// CURRENT TRAINER
+// =====================================
+
+let currentTrainer = "";
+
+let editingMockId = null;
+let editingSyllabusId = null;
+
+let placementEditingMockId = null;
+let placementEditingSyllabusId = null;
+
+
+// =====================================
+// DATE FUNCTIONS
+// =====================================
+
+function getCurrentDate() {
+
+    let today = new Date();
+
+    let year = today.getFullYear();
+    let month = String(today.getMonth() + 1).padStart(2, "0");
+    let day = String(today.getDate()).padStart(2, "0");
+
+    return `${day}-${month}-${year}`;
+}
+
+function dateToInput(value) {
+
+    if (!value) return "";
+
+    let parts = String(value).split("-");
+
+    if (parts.length === 3 && parts[0].length <= 2) {
+
+        return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+    }
+
+    return String(value);
+}
+
+function inputToDate(value) {
+
+    if (!value) return "";
+
+    let parts = String(value).split("-");
+
+    return parts.length === 3
+        ? `${parts[2]}-${parts[1]}-${parts[0]}`
+        : value;
+}
+
+
+// =====================================
+// UNIQUE ID GENERATOR
+// =====================================
+
+function generateId() {
+
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+    }
+
+    return Date.now().toString() + Math.random().toString(36).slice(2);
+}
+
+
+// =====================================
+// TRAINER LOGIN
+// =====================================
+
+async function trainerLogin() {
+
+    try {
+
+        await firebaseReady;
+
+        await refreshFirebaseRecords();
+
+    } catch (error) {
+
+        handleFirebaseError(error, "trainerLoginMessage");
+        return;
+    }
+
+    let trainer = document.getElementById("trainerName").value;
+
+    if (!trainer) {
+
+        showMessage(
+            "trainerLoginMessage",
+            "Please select a trainer.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    currentTrainer = trainer;
+
+    document.getElementById("welcomeTrainer").innerText =
+        "Welcome " + currentTrainer;
+
+    clearMessage("trainerLoginMessage");
+
+    showPage("trainerDashboard");
+}
+
+
+// =====================================
+// TRAINER MOCK PAGE
+// =====================================
+
+async function openMockPage() {
+
+    try {
+
+        await refreshFirebaseRecords();
+
+    } catch (error) {
+
+        handleFirebaseError(error, "mockMessage");
+        return;
+    }
+
+    resetMockForm();
+
+    document.getElementById("mockDate").value =
+        dateToInput(getCurrentDate());
+
+    showPage("mockPage");
+
+    document.getElementById("mockTrainerName").innerText =
+        "Trainer: " + currentTrainer;
+
+    loadTrainerMockRecords();
+}
+
+
+// =====================================
+// TRAINER SYLLABUS PAGE
+// =====================================
+
+async function openSyllabusPage() {
+
+    try {
+
+        await refreshFirebaseRecords();
+
+    } catch (error) {
+
+        handleFirebaseError(error, "syllabusMessage");
+        return;
+    }
+
+    resetSyllabusForm();
+
+    document.getElementById("syllabusDate").value =
+        dateToInput(getCurrentDate());
+
+    showPage("syllabusPage");
+
+    document.getElementById("syllabusTrainerName").innerText =
+        "Trainer: " + currentTrainer;
+
+    loadTrainerSyllabusRecords();
+}
+
+
+// =====================================
+// BACK BUTTONS
+// =====================================
+
+function backToTrainerMenu() {
+
+    resetMockForm();
+    resetSyllabusForm();
+
+    showPage("trainerDashboard");
+}
+
+function backToPlacementMenu() {
+
+    showPage("placementDashboard");
+}
+
+
+// =====================================
+// MOCK TOTAL CALCULATION
+// =====================================
+
+const markInputs = [
+    "formals",
+    "coreConcepts",
+    "practicalKnowledge",
+    "problemSolving",
+    "conceptUnderstanding"
+];
+
+markInputs.forEach(id => {
+
+    document.getElementById(id).addEventListener(
+        "input",
+        calculateTotal
+    );
+});
+
+function calculateTotal() {
+
+    let total = 0;
+
+    markInputs.forEach(id => {
+        total += Number(document.getElementById(id).value) || 0;
+    });
+
+    document.getElementById("totalMarks").value = total;
+}
+
+
+// =====================================
+// MOCK SUBMISSION
+// =====================================
+
+document.getElementById("mockForm").addEventListener(
+    "submit",
+    async function(e) {
+
+        e.preventDefault();
+
+        let values = markInputs.map(id =>
+            Number(document.getElementById(id).value)
+        );
+
+        let limits = [5, 5, 10, 5, 5];
+
+        if (values.some((value, index) =>
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > limits[index]
+        )) {
+
+            showMessage(
+                "mockMessage",
+                "Please enter marks within the allowed limits.",
+                "error-message"
+            );
+
+            return;
+        }
+
+        let record = {
+
+            id: editingMockId || generateId(),
+
+            trainer: currentTrainer,
+
+            date: inputToDate(
+                document.getElementById("mockDate").value
+            ),
+
+            studentId:
+                document.getElementById("mockStudentId").value.trim(),
+
+            formals: values[0],
+            coreConcepts: values[1],
+            practicalKnowledge: values[2],
+            problemSolving: values[3],
+            conceptUnderstanding: values[4],
+
+            total: values.reduce((a, b) => a + b, 0),
+
+            remarks:
+                document.getElementById("mockRemarks").value.trim()
+        };
+
+        if (!record.date || !record.studentId || !record.remarks) {
+
+            showMessage(
+                "mockMessage",
+                "Please fill all fields.",
+                "error-message"
+            );
+
+            return;
+        }
+
+        let wasEditing = editingMockId !== null;
+
+        const submitButton =
+            document.getElementById("mockSubmitButton");
+
+        submitButton.disabled = true;
+        submitButton.innerText = "Saving...";
+
+        try {
+
+            await saveMockRecord(record);
+
+            resetMockForm();
+
+            loadTrainerMockRecords();
+
+            showMessage(
+                "mockMessage",
+                wasEditing
+                    ? "Mock record updated successfully!"
+                    : "Mock record submitted successfully!",
+                "success-message"
+            );
+
+        } catch (error) {
+
+            handleFirebaseError(error, "mockMessage");
+
+        } finally {
+
+            submitButton.disabled = false;
+
+            submitButton.innerText = editingMockId
+                ? "Update Mock"
+                : "Submit Mock";
+        }
+    }
+);
+
+
+// =====================================
+// RESET MOCK FORM
+// =====================================
+
+function resetMockForm() {
+
+    document.getElementById("mockForm").reset();
+
+    document.getElementById("totalMarks").value = "";
+
+    document.getElementById("mockDate").value =
+        dateToInput(getCurrentDate());
+
+    editingMockId = null;
+
+    document.getElementById("mockSubmitButton").innerText =
+        "Submit Mock";
+}
+
+
+// =====================================
+// TRAINER MOCK TABLE
+// =====================================
+
+function loadTrainerMockRecords() {
+
+    let records = getMockRecords().filter(item =>
+        item.trainer === currentTrainer
+    );
+
+    let html = "";
+
+    records.forEach(item => {
+
+        html += `
+        <tr>
+            <td>${escapeHTML(item.date || "—")}</td>
+            <td>${escapeHTML(item.studentId)}</td>
+            <td>${item.formals}</td>
+            <td>${item.coreConcepts}</td>
+            <td>${item.practicalKnowledge}</td>
+            <td>${item.problemSolving}</td>
+            <td>${item.conceptUnderstanding}</td>
+            <td>${item.total}</td>
+            <td>${escapeHTML(item.remarks)}</td>
+            <td>
+                <button class="edit" onclick="editMock('${item.id}')">Edit</button>
+                <button class="delete" onclick="deleteMock('${item.id}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("trainerMockRecords").innerHTML =
+        html || `<tr><td colspan="10">No mock records found</td></tr>`;
+}
+
+
+// =====================================
+// EDIT MOCK
+// =====================================
+
+function editMock(id) {
+
+    let record = getMockRecords().find(item =>
+        String(item.id) === String(id) &&
+        item.trainer === currentTrainer
+    );
+
+    if (!record) return;
+
+    document.getElementById("mockDate").value =
+        dateToInput(record.date || getCurrentDate());
+
+    document.getElementById("mockStudentId").value = record.studentId;
+
+    document.getElementById("formals").value = record.formals;
+
+    document.getElementById("coreConcepts").value =
+        record.coreConcepts;
+
+    document.getElementById("practicalKnowledge").value =
+        record.practicalKnowledge;
+
+    document.getElementById("problemSolving").value =
+        record.problemSolving;
+
+    document.getElementById("conceptUnderstanding").value =
+        record.conceptUnderstanding;
+
+    document.getElementById("totalMarks").value = record.total;
+
+    document.getElementById("mockRemarks").value = record.remarks;
+
+    editingMockId = id;
+
+    document.getElementById("mockSubmitButton").innerText =
+        "Update Mock";
+
+    clearMessage("mockMessage");
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+
+// =====================================
+// DELETE MOCK
+// =====================================
+
+async function deleteMock(id) {
+
+    let record = getMockRecords().find(item =>
+        String(item.id) === String(id) &&
+        item.trainer === currentTrainer
+    );
+
+    if (!record) {
+
+        showMessage(
+            "mockMessage",
+            "Record not found.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    try {
+
+        await deleteMockRecord(id);
+
+        loadTrainerMockRecords();
+
+        showMessage(
+            "mockMessage",
+            "Selected mock record deleted successfully.",
+            "success-message"
+        );
+
+    } catch (error) {
+
+        handleFirebaseError(error, "mockMessage");
+    }
+}
+
+
+// =====================================
+// SYLLABUS SUBMISSION
+// =====================================
+
+document.getElementById("syllabusForm").addEventListener(
+    "submit",
+    async function(e) {
+
+        e.preventDefault();
+
+        let record = {
+
+            id: editingSyllabusId || generateId(),
+
+            trainer: currentTrainer,
+
+            date: inputToDate(
+                document.getElementById("syllabusDate").value
+            ),
+
+            studentId:
+                document.getElementById("syllabusStudentId").value.trim(),
+
+            courseName:
+                document.getElementById("courseName").value.trim(),
+
+            syllabus:
+                document.getElementById("syllabusText").value.trim()
+        };
+
+        if (
+            !record.date ||
+            !record.studentId ||
+            !record.courseName ||
+            !record.syllabus
+        ) {
+
+            showMessage(
+                "syllabusMessage",
+                "Please fill all fields.",
+                "error-message"
+            );
+
+            return;
+        }
+
+        let wasEditing = editingSyllabusId !== null;
+
+        const submitButton =
+            document.getElementById("syllabusSubmitButton");
+
+        submitButton.disabled = true;
+        submitButton.innerText = "Saving...";
+
+        try {
+
+            await saveSyllabusRecord(record);
+
+            resetSyllabusForm();
+
+            loadTrainerSyllabusRecords();
+
+            showMessage(
+                "syllabusMessage",
+                wasEditing
+                    ? "Syllabus updated successfully!"
+                    : "Syllabus submitted successfully!",
+                "success-message"
+            );
+
+        } catch (error) {
+
+            handleFirebaseError(error, "syllabusMessage");
+
+        } finally {
+
+            submitButton.disabled = false;
+
+            submitButton.innerText = editingSyllabusId
+                ? "Update Syllabus"
+                : "Submit Syllabus";
+        }
+    }
+);
+
+
+// =====================================
+// RESET SYLLABUS FORM
+// =====================================
+
+function resetSyllabusForm() {
+
+    document.getElementById("syllabusForm").reset();
+
+    document.getElementById("syllabusDate").value =
+        dateToInput(getCurrentDate());
+
+    editingSyllabusId = null;
+
+    document.getElementById("syllabusSubmitButton").innerText =
+        "Submit Syllabus";
+}
+
+
+// =====================================
+// TRAINER SYLLABUS TABLE
+// =====================================
+
+function loadTrainerSyllabusRecords() {
+
+    let records = getSyllabusRecords().filter(item =>
+        item.trainer === currentTrainer
+    );
+
+    let html = "";
+
+    records.forEach(item => {
+
+        html += `
+        <tr>
+            <td>${escapeHTML(item.date || "—")}</td>
+            <td>${escapeHTML(item.studentId)}</td>
+            <td>${escapeHTML(item.courseName)}</td>
+            <td>${escapeHTML(item.syllabus)}</td>
+            <td>
+                <button class="edit" onclick="editSyllabus('${item.id}')">Edit</button>
+                <button class="delete" onclick="deleteSyllabus('${item.id}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("trainerSyllabusRecords").innerHTML =
+        html || `<tr><td colspan="5">No syllabus records found</td></tr>`;
+}
+
+
+// =====================================
+// EDIT SYLLABUS
+// =====================================
+
+function editSyllabus(id) {
+
+    let record = getSyllabusRecords().find(item =>
+        String(item.id) === String(id) &&
+        item.trainer === currentTrainer
+    );
+
+    if (!record) return;
+
+    document.getElementById("syllabusDate").value =
+        dateToInput(record.date || getCurrentDate());
+
+    document.getElementById("syllabusStudentId").value =
+        record.studentId;
+
+    document.getElementById("courseName").value =
+        record.courseName;
+
+    document.getElementById("syllabusText").value =
+        record.syllabus;
+
+    editingSyllabusId = id;
+
+    document.getElementById("syllabusSubmitButton").innerText =
+        "Update Syllabus";
+
+    clearMessage("syllabusMessage");
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+
+// =====================================
+// DELETE SYLLABUS
+// =====================================
+
+async function deleteSyllabus(id) {
+
+    let record = getSyllabusRecords().find(item =>
+        String(item.id) === String(id) &&
+        item.trainer === currentTrainer
+    );
+
+    if (!record) {
+
+        showMessage(
+            "syllabusMessage",
+            "Record not found.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    try {
+
+        await deleteSyllabusRecord(id);
+
+        loadTrainerSyllabusRecords();
+
+        showMessage(
+            "syllabusMessage",
+            "Selected syllabus record deleted successfully.",
+            "success-message"
+        );
+
+    } catch (error) {
+
+        handleFirebaseError(error, "syllabusMessage");
+    }
+}
+
+
+// =====================================
+// PLACEMENT LOGIN
+// =====================================
+
+async function placementLogin() {
+
+    let username =
+        document.getElementById("placementUsername").value.trim();
+
+    let password =
+        document.getElementById("placementPassword").value;
+
+    if (
+        username === "elysiumacademy" &&
+        password === "egc1999"
+    ) {
+
+        try {
+
+            await firebaseReady;
+
+            await refreshFirebaseRecords();
+
+            document.getElementById("mockSearch").value = "";
+
+            document.getElementById("syllabusSearch").value = "";
+
+            clearMessage("placementMessage");
+
+            showPage("placementDashboard");
+
+        } catch (error) {
+
+            handleFirebaseError(error, "placementMessage");
+        }
+
+    } else {
+
+        showMessage(
+            "placementMessage",
+            "Invalid username or password.",
+            "error-message"
+        );
+    }
+}
+
+
+// =====================================
+// PLACEMENT MOCK PAGE
+// =====================================
+
+async function openPlacementMockPage() {
+
+    try {
+
+        await refreshFirebaseRecords();
+
+        document.getElementById("mockSearch").value = "";
+
+        clearMessage("placementMockMessage");
+
+        showPage("placementMockPage");
+
+        loadPlacementMockRecords();
+
+    } catch (error) {
+
+        handleFirebaseError(error, "placementMockMessage");
+    }
+}
+
+
+// =====================================
+// PLACEMENT SYLLABUS PAGE
+// =====================================
+
+async function openPlacementSyllabusPage() {
+
+    try {
+
+        await refreshFirebaseRecords();
+
+        document.getElementById("syllabusSearch").value = "";
+
+        clearMessage("placementSyllabusMessage");
+
+        showPage("placementSyllabusPage");
+
+        loadPlacementSyllabusRecords();
+
+    } catch (error) {
+
+        handleFirebaseError(error, "placementSyllabusMessage");
+    }
+}
+
+
+// =====================================
+// PLACEMENT MOCK TABLE
+// =====================================
+
+function loadPlacementMockRecords() {
+
+    let search =
+        document.getElementById("mockSearch").value.trim().toLowerCase();
+
+    let records = getMockRecords().filter(item =>
+        String(item.studentId).toLowerCase().includes(search)
+    );
+
+    let html = "";
+
+    records.forEach(item => {
+
+        if (String(placementEditingMockId) === String(item.id)) {
+
+            html += `
+            <tr>
+                <td>
+                    <input type="date" id="pmDate"
+                    value="${dateToInput(item.date || getCurrentDate())}">
+                </td>
+
+                <td>${escapeHTML(item.trainer)}</td>
+
+                <td>
+                    <input id="pmStudentId"
+                    value="${escapeHTML(item.studentId)}">
+                </td>
+
+                <td>
+                    <input type="number" min="0" max="5" step="any"
+                    id="pmFormals" value="${item.formals}">
+                </td>
+
+                <td>
+                    <input type="number" min="0" max="5" step="any"
+                    id="pmCore" value="${item.coreConcepts}">
+                </td>
+
+                <td>
+                    <input type="number" min="0" max="10" step="any"
+                    id="pmPractical" value="${item.practicalKnowledge}">
+                </td>
+
+                <td>
+                    <input type="number" min="0" max="5" step="any"
+                    id="pmProblem" value="${item.problemSolving}">
+                </td>
+
+                <td>
+                    <input type="number" min="0" max="5" step="any"
+                    id="pmUnderstanding" value="${item.conceptUnderstanding}">
+                </td>
+
+                <td id="pmTotal">${item.total}</td>
+
+                <td>
+                    <textarea id="pmRemarks">${escapeHTML(item.remarks)}</textarea>
+                </td>
+
+                <td>
+                    <button class="success"
+                    onclick="savePlacementMock('${item.id}')">Save</button>
+
+                    <button class="secondary"
+                    onclick="cancelPlacementMockEdit()">Cancel</button>
+                </td>
+            </tr>`;
+
+        } else {
+
+            html += `
+            <tr>
+                <td>${escapeHTML(item.date || "—")}</td>
+                <td>${escapeHTML(item.trainer)}</td>
+                <td>${escapeHTML(item.studentId)}</td>
+                <td>${item.formals}</td>
+                <td>${item.coreConcepts}</td>
+                <td>${item.practicalKnowledge}</td>
+                <td>${item.problemSolving}</td>
+                <td>${item.conceptUnderstanding}</td>
+                <td>${item.total}</td>
+                <td>${escapeHTML(item.remarks)}</td>
+                <td>
+                    <button class="edit"
+                    onclick="placementEditMock('${item.id}')">Edit</button>
+
+                    <button class="delete"
+                    onclick="placementDeleteMock('${item.id}')">Delete</button>
+                </td>
+            </tr>`;
+        }
+    });
+
+    document.getElementById("placementMockRecords").innerHTML =
+        html || `<tr><td colspan="11">No mock records found</td></tr>`;
+}
+
+
+// =====================================
+// PLACEMENT MOCK EDIT
+// =====================================
+
+function placementEditMock(id) {
+
+    placementEditingMockId = id;
+
+    loadPlacementMockRecords();
+}
+
+function cancelPlacementMockEdit() {
+
+    placementEditingMockId = null;
+
+    loadPlacementMockRecords();
+}
+
+
+// =====================================
+// PLACEMENT SAVE MOCK
+// =====================================
+
+async function savePlacementMock(id) {
+
+    let values = [
+        "pmFormals",
+        "pmCore",
+        "pmPractical",
+        "pmProblem",
+        "pmUnderstanding"
+    ].map(fieldId =>
+        Number(document.getElementById(fieldId).value)
+    );
+
+    let limits = [5, 5, 10, 5, 5];
+
+    let date = document.getElementById("pmDate").value;
+
+    let studentId =
+        document.getElementById("pmStudentId").value.trim();
+
+    if (
+        !date ||
+        !studentId ||
+        values.some((value, index) =>
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > limits[index]
+        )
+    ) {
+
+        showMessage(
+            "placementMockMessage",
+            "Enter a date, student ID and valid marks within the allowed limits.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    let record = getMockRecords().find(item =>
+        String(item.id) === String(id)
+    );
+
+    if (!record) return;
+
+    let updatedRecord = {
+
+        ...record,
+
+        date: inputToDate(date),
+
+        studentId: studentId,
+
+        formals: values[0],
+        coreConcepts: values[1],
+        practicalKnowledge: values[2],
+        problemSolving: values[3],
+        conceptUnderstanding: values[4],
+
+        total: values.reduce((a, b) => a + b, 0),
+
+        remarks:
+            document.getElementById("pmRemarks").value.trim()
+    };
+
+    try {
+
+        await saveMockRecord(updatedRecord);
+
+        placementEditingMockId = null;
+
+        loadPlacementMockRecords();
+
+        showMessage(
+            "placementMockMessage",
+            "Mock record updated successfully.",
+            "success-message"
+        );
+
+    } catch (error) {
+
+        handleFirebaseError(error, "placementMockMessage");
+    }
+}
+
+
+// =====================================
+// PLACEMENT SYLLABUS TABLE
+// =====================================
+
+function loadPlacementSyllabusRecords() {
+
+    let search =
+        document.getElementById("syllabusSearch").value.trim().toLowerCase();
+
+    let records = getSyllabusRecords().filter(item =>
+        String(item.studentId).toLowerCase().includes(search)
+    );
+
+    let html = "";
+
+    records.forEach(item => {
+
+        if (String(placementEditingSyllabusId) === String(item.id)) {
+
+            html += `
+            <tr>
+                <td>
+                    <input type="date" id="psDate"
+                    value="${dateToInput(item.date || getCurrentDate())}">
+                </td>
+
+                <td>${escapeHTML(item.trainer)}</td>
+
+                <td>
+                    <input id="psStudentId"
+                    value="${escapeHTML(item.studentId)}">
+                </td>
+
+                <td>
+                    <input id="psCourse"
+                    value="${escapeHTML(item.courseName)}">
+                </td>
+
+                <td>
+                    <textarea id="psSyllabus">${escapeHTML(item.syllabus)}</textarea>
+                </td>
+
+                <td>
+                    <button class="success"
+                    onclick="savePlacementSyllabus('${item.id}')">Save</button>
+
+                    <button class="secondary"
+                    onclick="cancelPlacementSyllabusEdit()">Cancel</button>
+                </td>
+            </tr>`;
+
+        } else {
+
+            html += `
+            <tr>
+                <td>${escapeHTML(item.date || "—")}</td>
+                <td>${escapeHTML(item.trainer)}</td>
+                <td>${escapeHTML(item.studentId)}</td>
+                <td>${escapeHTML(item.courseName)}</td>
+                <td>${escapeHTML(item.syllabus)}</td>
+                <td>
+                    <button class="edit"
+                    onclick="placementEditSyllabus('${item.id}')">Edit</button>
+
+                    <button class="delete"
+                    onclick="placementDeleteSyllabus('${item.id}')">Delete</button>
+                </td>
+            </tr>`;
+        }
+    });
+
+    document.getElementById("placementSyllabusRecords").innerHTML =
+        html || `<tr><td colspan="6">No syllabus records found</td></tr>`;
+}
+
+
+// =====================================
+// PLACEMENT SYLLABUS EDIT
+// =====================================
+
+function placementEditSyllabus(id) {
+
+    placementEditingSyllabusId = id;
+
+    loadPlacementSyllabusRecords();
+}
+
+function cancelPlacementSyllabusEdit() {
+
+    placementEditingSyllabusId = null;
+
+    loadPlacementSyllabusRecords();
+}
+
+
+// =====================================
+// PLACEMENT SAVE SYLLABUS
+// =====================================
+
+async function savePlacementSyllabus(id) {
+
+    let date = document.getElementById("psDate").value;
+
+    let studentId =
+        document.getElementById("psStudentId").value.trim();
+
+    let courseName =
+        document.getElementById("psCourse").value.trim();
+
+    let syllabus =
+        document.getElementById("psSyllabus").value.trim();
+
+    if (!date || !studentId || !courseName || !syllabus) {
+
+        showMessage(
+            "placementSyllabusMessage",
+            "Please fill all fields including date.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    let record = getSyllabusRecords().find(item =>
+        String(item.id) === String(id)
+    );
+
+    if (!record) return;
+
+    let updatedRecord = {
+
+        ...record,
+
+        date: inputToDate(date),
+
+        studentId,
+
+        courseName,
+
+        syllabus
+    };
+
+    try {
+
+        await saveSyllabusRecord(updatedRecord);
+
+        placementEditingSyllabusId = null;
+
+        loadPlacementSyllabusRecords();
+
+        showMessage(
+            "placementSyllabusMessage",
+            "Syllabus record updated successfully.",
+            "success-message"
+        );
+
+    } catch (error) {
+
+        handleFirebaseError(error, "placementSyllabusMessage");
+    }
+}
+
+
+// =====================================
+// PLACEMENT DELETE MOCK
+// =====================================
+
+async function placementDeleteMock(id) {
+
+    placementEditingMockId = null;
+
+    let record = getMockRecords().find(item =>
+        String(item.id) === String(id)
+    );
+
+    if (!record) {
+
+        showMessage(
+            "placementMockMessage",
+            "Record not found.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    try {
+
+        await deleteMockRecord(id);
+
+        loadPlacementMockRecords();
+
+        showMessage(
+            "placementMockMessage",
+            "Selected mock record deleted successfully.",
+            "success-message"
+        );
+
+    } catch (error) {
+
+        handleFirebaseError(error, "placementMockMessage");
+    }
+}
+
+
+// =====================================
+// PLACEMENT DELETE SYLLABUS
+// =====================================
+
+async function placementDeleteSyllabus(id) {
+
+    placementEditingSyllabusId = null;
+
+    let record = getSyllabusRecords().find(item =>
+        String(item.id) === String(id)
+    );
+
+    if (!record) {
+
+        showMessage(
+            "placementSyllabusMessage",
+            "Record not found.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    try {
+
+        await deleteSyllabusRecord(id);
+
+        loadPlacementSyllabusRecords();
+
+        showMessage(
+            "placementSyllabusMessage",
+            "Selected syllabus record deleted successfully.",
+            "success-message"
+        );
+
+    } catch (error) {
+
+        handleFirebaseError(error, "placementSyllabusMessage");
+    }
+}
+
+
+// =====================================
+// EXCEL XLSX DOWNLOAD FUNCTION
+// =====================================
+
+function downloadExcel(filename, headers, rows) {
+
+    if (typeof XLSX === "undefined") {
+
+        showMessage(
+            "placementMockMessage",
+            "Excel library could not load. Please check your internet connection and try again.",
+            "error-message"
+        );
+
+        return;
+    }
+
+    let worksheet = XLSX.utils.aoa_to_sheet([
+        headers,
+        ...rows
+    ]);
+
+    worksheet["!cols"] = headers.map((header, index) => {
+
+        let maxLength = String(header).length;
+
+        rows.forEach(row => {
+
+            let value = String(row[index] ?? "");
+
+            maxLength = Math.max(maxLength, value.length);
+        });
+
+        return {
+            wch: Math.min(Math.max(maxLength + 4, 15), 50)
+        };
+    });
+
+    headers.forEach((header, index) => {
+
+        let cellAddress = XLSX.utils.encode_cell({
+            r: 0,
+            c: index
+        });
+
+        if (worksheet[cellAddress]) {
+
+            worksheet[cellAddress].s = {
+                font: { bold: true }
+            };
+        }
+    });
+
+    let workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Records"
+    );
+
+    XLSX.writeFile(workbook, filename);
+}
+
+
+// =====================================
+// EXPORT MOCK TO EXCEL
+// =====================================
+
+function exportMockExcel() {
+
+    let search =
+        document.getElementById("mockSearch").value.trim().toLowerCase();
+
+    let records = getMockRecords().filter(item =>
+        String(item.studentId).toLowerCase().includes(search)
+    );
+
+    let headers = [
+        "Date",
+        "Trainer Name",
+        "Student ID",
+        "Formals / 5",
+        "Core Concepts / 5",
+        "Practical Knowledge / 10",
+        "Problem Solving / 5",
+        "Concept Understanding / 5",
+        "Total / 30",
+        "Remarks"
+    ];
+
+    let rows = records.map(item => [
+
+        item.date || "",
+        item.trainer,
+        item.studentId,
+        item.formals,
+        item.coreConcepts,
+        item.practicalKnowledge,
+        item.problemSolving,
+        item.conceptUnderstanding,
+        item.total,
+        item.remarks
+    ]);
+
+    downloadExcel(
+        "Elysium_Mock_Records.xlsx",
+        headers,
+        rows
+    );
+
+    showMessage(
+        "placementMockMessage",
+        "Mock records exported successfully.",
+        "success-message"
+    );
+}
+
+
+// =====================================
+// EXPORT SYLLABUS TO EXCEL
+// =====================================
+
+function exportSyllabusExcel() {
+
+    let search =
+        document.getElementById("syllabusSearch").value.trim().toLowerCase();
+
+    let records = getSyllabusRecords().filter(item =>
+        String(item.studentId).toLowerCase().includes(search)
+    );
+
+    let headers = [
+        "Date",
+        "Trainer Name",
+        "Student ID",
+        "Course Name",
+        "Syllabus"
+    ];
+
+    let rows = records.map(item => [
+
+        item.date || "",
+        item.trainer,
+        item.studentId,
+        item.courseName,
+        item.syllabus
+    ]);
+
+    downloadExcel(
+        "Elysium_Syllabus_Records.xlsx",
+        headers,
+        rows
+    );
+
+    showMessage(
+        "placementSyllabusMessage",
+        "Syllabus records exported successfully.",
+        "success-message"
+    );
+}
+
+
+// =====================================
+// SAFE TEXT DISPLAY
+// =====================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[char]);
+}
+
+
+// =====================================
+// LOGOUT
+// =====================================
+
+function logout() {
+
+    currentTrainer = "";
+
+    editingMockId = null;
+    editingSyllabusId = null;
+
+    placementEditingMockId = null;
+    placementEditingSyllabusId = null;
+
+    document.getElementById("trainerName").value = "";
+
+    document.getElementById("placementUsername").value = "";
+
+    document.getElementById("placementPassword").value = "";
+
+    resetMockForm();
+    resetSyllabusForm();
+
+    clearMessage("trainerLoginMessage");
+    clearMessage("placementMessage");
+    clearMessage("mockMessage");
+    clearMessage("syllabusMessage");
+    clearMessage("placementMockMessage");
+    clearMessage("placementSyllabusMessage");
+
+    showPage("homePage");
+}
+
+</script>
+
+</body>
+</html>
